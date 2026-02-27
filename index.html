@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BetHL — Higher or Lower</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">BET<span>HL</span></div>
+  <div class="header-center">
+    <div class="balance">💰 $<span id="balanceDisplay">100.00</span></div>
+    <button class="wallet-btn">🎮 Wallet</button>
+  </div>
+  <div class="demo-label">Demo Mode</div>
+</header>
+
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+
+    <!-- PRE-GAME -->
+    <div id="preGamePanel">
+      <div class="label">Bet Amount</div>
+      <div id="betError" class="input-error"></div>
+      <div class="bet-input-row">
+        <div class="bet-input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="betInput" value="1.00" step="0.50" min="0.50">
+        </div>
+        <button class="half-btn"   onclick="halveBet()">½</button>
+        <button class="double-btn" onclick="doubleBet()">2×</button>
+        <button class="max-btn"    onclick="maxBet()">Max</button>
+      </div>
+      <br>
+      <button class="btn-primary" onclick="startGame()">🃏 Deal Card</button>
+      <br><br>
+
+      <div class="label">Multipliers</div>
+      <div style="background:var(--card-dark);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text-dim);line-height:1.7;">
+        <div>🟢 <b>Higher / Lower</b> — 1.9× (pays 90%)</div>
+        <div>🟡 <b>Equal</b> — 5× (rare bonus!)</div>
+      </div>
+      <br>
+      <div class="info-text">Balance: $<span id="sidebarBalance">100.00</span></div>
+    </div>
+
+    <!-- IN-GAME -->
+    <div id="inGamePanel" style="display:none;">
+      <div class="mult-display">
+        <span class="mult-label">Current Multiplier</span>
+        <span class="mult-val" id="currentMultiplier">1.00×</span>
+      </div>
+
+      <div class="payout-box">
+        <div class="payout-row">
+          <span class="payout-label">Potential Win</span>
+          <span class="payout-multiplier" id="potentialMult">—</span>
+        </div>
+        <div class="payout-amount" id="potentialAmount">$0.00</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">If correct guess</div>
+      </div>
+
+      <br>
+      <button class="btn-cashout" id="cashOutBtn" onclick="cashOut()">💰 Cash Out</button>
+      <br>
+      <div class="info-text">Bet: $<span id="betAmountDisplay">0.00</span></div>
+      <div class="info-text">Streak: <span id="streakDisplay">0</span> correct</div>
+      <div class="info-text">Balance: $<span id="inGameBalance">100.00</span></div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+  <!-- GAME AREA -->
+  <div class="game-area" id="gameArea">
+
+    <div class="game-header">
+      <div class="game-title">
+        <div class="game-title-dot"></div>
+        Higher or Lower
+      </div>
+      <div class="fairplay">Fair Play</div>
+    </div>
+
+    <!-- History track -->
+    <div class="history-track" id="historyTrack">
+      <span class="history-label">History</span>
+    </div>
+
+    <!-- Payout bar -->
+    <div class="payout-bar">
+      <div class="payout-bar-col">
+        <div class="payout-bar-label">Streak</div>
+        <div class="payout-bar-amount" id="streakBar">0</div>
+        <div class="payout-bar-meta" id="streakBarMeta">No active bet</div>
+      </div>
+      <div class="payout-bar-col">
+        <div class="payout-bar-label">Potential Payout</div>
+        <div class="payout-bar-amount" id="payoutBarAmount">—</div>
+        <div class="payout-bar-meta" id="payoutBarMeta">Place a bet to start</div>
+      </div>
+    </div>
+
+    <!-- Notification anchor (dynamically populated) -->
+    <div id="notifAnchor"></div>
+
+    <!-- Card display -->
+    <div class="card-display-area" id="cardDisplayArea">
+
+      <!-- Deck (left) -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div class="playing-card face-down" id="deckCard" style="cursor:default;"></div>
+        <div style="font-size:12px;color:var(--text-dim);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;">Deck</div>
+      </div>
+
+      <!-- VS / Odds -->
+      <div class="vs-badge">
+        <div class="vs-text">VS</div>
+        <div class="odds-display">
+          <div class="odds-pill higher" id="higherOdds">▲ Higher 1.9×</div>
+          <div class="odds-pill"        id="equalOdds">= Equal 5×</div>
+          <div class="odds-pill lower"  id="lowerOdds">▼ Lower 1.9×</div>
+        </div>
+      </div>
+
+      <!-- Current card (right) -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div class="playing-card face-down" id="currentCard"></div>
+        <div style="font-size:12px;color:var(--text-dim);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;">Current</div>
+      </div>
+
+    </div>
+
+    <!-- Choice buttons -->
+    <div class="choice-section">
+      <div class="choice-section-header">
+        <span class="choice-you-badge">🃏 Your Guess</span>
+        <span class="choice-hint" id="choiceHint">Will the next card be...</span>
+      </div>
+      <div class="choice-row">
+        <button class="choice-btn higher-btn" id="btnHigher" onclick="guess('higher')" disabled>▲ Higher</button>
+        <button class="choice-btn equal-btn"  id="btnEqual"  onclick="guess('equal')"  disabled>= Equal</button>
+        <button class="choice-btn lower-btn"  id="btnLower"  onclick="guess('lower')"  disabled>▼ Lower</button>
+      </div>
+    </div>
+
+  </div><!-- /game-area -->
+</div>
+
+<button class="mobile-sidebar-toggle" id="mobileSidebarToggle" onclick="toggleMobileSidebar()">☰ Bet</button>
+<div class="mobile-sidebar-backdrop" id="mobileSidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
