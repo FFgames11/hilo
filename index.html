@@ -99,6 +99,11 @@
         <div class="payout-bar-meta" id="streakBarMeta">No active bet</div>
       </div>
       <div class="payout-bar-col">
+        <div class="payout-bar-label">Current Payout</div>
+        <div class="payout-bar-amount" id="currentPayoutAmount">—</div>
+        <div class="payout-bar-meta" id="currentPayoutMeta">Cash out now</div>
+      </div>
+      <div class="payout-bar-col">
         <div class="payout-bar-label">Potential Payout</div>
         <div class="payout-bar-amount" id="payoutBarAmount">—</div>
         <div class="payout-bar-meta" id="payoutBarMeta">Place a bet to start</div>
@@ -117,14 +122,17 @@
         <div style="font-size:12px;color:var(--text-dim);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;">Deck</div>
       </div>
 
-      <!-- VS / Odds -->
-      <div class="vs-badge">
-        <div class="vs-text">VS</div>
-        <div class="odds-display">
-          <div class="odds-pill higher" id="higherOdds">▲ Higher 1.9×</div>
-          <div class="odds-pill"        id="equalOdds">= Equal 5×</div>
-          <div class="odds-pill lower"  id="lowerOdds">▼ Lower 1.9×</div>
+      <!-- Cashout + VS + Odds column -->
+      <div class="center-col">
+        <div class="vs-badge">
+          <div class="vs-text">VS</div>
+          <div class="odds-display">
+            <div class="odds-pill higher" id="higherOdds">▲ Higher 1.9×</div>
+            <div class="odds-pill"        id="equalOdds">= Equal 5×</div>
+            <div class="odds-pill lower"  id="lowerOdds">▼ Lower 1.9×</div>
+          </div>
         </div>
+        <button class="btn-cashout-deck" id="deckCashoutBtn" onclick="cashOut()" disabled>💰 Cash Out</button>
       </div>
 
       <!-- Current card (right) -->
@@ -149,6 +157,14 @@
     </div>
 
   </div><!-- /game-area -->
+</div>
+
+<!-- Bottom cashout bar (mobile only) -->
+<div class="bottom-cashout-bar" id="bottomCashoutBar">
+  <div class="bottom-cashout-info">
+    <div class="bottom-cashout-amount" id="bottomCashoutAmount">$0.00</div>
+  </div>
+  <button class="btn-cashout-bar" id="bottomCashoutBtn" onclick="cashOut()">💰 Cash Out</button>
 </div>
 
 <button class="mobile-sidebar-toggle" id="mobileSidebarToggle" onclick="toggleMobileSidebar()">☰ Bet</button>

@@ -712,6 +712,75 @@ input[type="number"]:focus { border-color: var(--blue); }
   100% { opacity: 0; transform: translateX(-50%) translateY(-60px) scale(0.9); }
 }
 
+/* ── CENTER COLUMN (cashout + vs + odds) ── */
+.center-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ── DECK CASHOUT BUTTON (desktop only) ── */
+.btn-cashout-deck {
+  display: none;
+  background: linear-gradient(135deg, #00a864, #00c97b);
+  border: none;
+  border-radius: 12px;
+  padding: 13px 28px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 18px rgba(0,201,123,0.35);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.btn-cashout-deck.visible { display: block; }
+.btn-cashout-deck:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,201,123,0.5); }
+.btn-cashout-deck:active:not(:disabled) { transform: scale(0.97); }
+.btn-cashout-deck:disabled { background: var(--card); color: var(--text-dim); cursor: not-allowed; transform: none; box-shadow: none; opacity: 0.4; }
+
+/* ── BOTTOM CASHOUT BAR (mobile only) ── */
+.bottom-cashout-bar {
+  display: none; /* hidden on desktop */
+}
+
+.bottom-cashout-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.bottom-cashout-amount {
+  font-family: 'Space Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.btn-cashout-bar {
+  background: linear-gradient(135deg, #00a864, #00c97b);
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(0,201,123,0.3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.btn-cashout-bar:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(0,201,123,0.45); }
+.btn-cashout-bar:active { transform: scale(0.97); }
+.btn-cashout-bar:disabled { background: #1a2a3a; color: var(--text-dim); cursor: not-allowed; transform: none; box-shadow: none; }
+
 /* ── MOBILE SIDEBAR ── */
 .mobile-sidebar-toggle {
   display: none;
@@ -766,11 +835,34 @@ input[type="number"]:focus { border-color: var(--blue); }
     margin: 0 auto 16px;
   }
   .sidebar.mobile-open { transform: translateY(0); }
-  .mobile-sidebar-toggle { display: flex; }
   .mobile-sidebar-backdrop.show { display: block; }
+
+  /* On mobile: game area fills screen above the fixed bottom bar */
   .game-area { height: calc(100vh - 52px); }
   .card-display-area { padding: 16px; gap: 20px; }
   .playing-card { width: 90px; height: 128px; }
   .card-center-suit { font-size: 38px; }
   .card-corner { font-size: 12px; }
+
+  /* Mobile toggle button — only show when no active game */
+  .mobile-sidebar-toggle { display: flex; }
+  .mobile-sidebar-toggle.hidden { display: none; }
+
+  /* Show bottom cashout bar on mobile, hide deck button */
+  .bottom-cashout-bar.visible {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 190;
+    padding: 14px 20px 28px;
+    border-top: 1px solid var(--border);
+    background: #0a1525;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-cashout-deck { display: none !important; }
+  .center-col { gap: 10px; }
+
+  /* Push choice section up so it clears the fixed cashout bar */
+  .choice-section { margin-bottom: 80px; }
 }

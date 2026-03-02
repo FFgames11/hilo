@@ -78,7 +78,9 @@ function startGame() {
   showFaceDown(document.getElementById('deckCard'));
 
   setButtonsEnabled(true);
+  setCashoutEnabled(false);
   switchToInGame();
+  closeMobileSidebar();
   updateOdds();
   updateUI();
   document.getElementById('choiceHint').textContent = 'Will the next card be...';
@@ -87,6 +89,7 @@ function startGame() {
 function guess(dir) {
   if (!gameActive) return;
   setButtonsEnabled(false);
+  setCashoutEnabled(false);
   document.getElementById('choiceHint').textContent = 'Drawing...';
 
   setTimeout(() => {
@@ -128,6 +131,7 @@ function guess(dir) {
         updateOdds();
         updateUI();
         setButtonsEnabled(true);
+        setCashoutEnabled(true);
         document.getElementById('choiceHint').textContent = 'Will the next card be...';
       }, 1200);
 
@@ -196,11 +200,20 @@ function showResult(isWin, loseCard, loseDir, cashoutAmount) {
 function switchToInGame() {
   document.getElementById('preGamePanel').style.display = 'none';
   document.getElementById('inGamePanel').style.display  = 'block';
+  document.getElementById('bottomCashoutBar').classList.add('visible');
+  document.getElementById('deckCashoutBtn').classList.add('visible');
+  const tog = document.getElementById('mobileSidebarToggle');
+  if (tog) tog.classList.add('hidden');
 }
 
 function switchToPreGame() {
   document.getElementById('preGamePanel').style.display = 'block';
   document.getElementById('inGamePanel').style.display  = 'none';
+  document.getElementById('bottomCashoutBar').classList.remove('visible');
+  document.getElementById('deckCashoutBtn').classList.remove('visible');
+  document.getElementById('deckCashoutBtn').disabled = true;
+  const tog = document.getElementById('mobileSidebarToggle');
+  if (tog) tog.classList.remove('hidden');
   setButtonsEnabled(false);
   showFaceDown(document.getElementById('currentCard'));
   showFaceDown(document.getElementById('deckCard'));
@@ -210,8 +223,14 @@ function setButtonsEnabled(en) {
   ['btnHigher', 'btnEqual', 'btnLower'].forEach(id => {
     document.getElementById(id).disabled = !en;
   });
-  const co = document.getElementById('cashOutBtn');
-  if (co) co.disabled = !en;
+}
+
+function setCashoutEnabled(en) {
+  const ids = ['cashOutBtn', 'bottomCashoutBtn', 'deckCashoutBtn'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !en;
+  });
 }
 
 function updateOdds() {
@@ -237,22 +256,29 @@ function updateUI() {
 
   document.getElementById('streakBar').textContent     = streak;
   document.getElementById('streakBarMeta').textContent = gameActive
-    ? `${streak} correct in a row`
+    ? streak + ' correct in a row'
     : 'No active bet';
 
   if (gameActive) {
-    const potential = betAmount * currentMultiplier * 1.9;
-    document.getElementById('payoutBarAmount').textContent  = `$${fmt(potential)}`;
-    document.getElementById('payoutBarMeta').textContent    = 'If you guess right';
-    document.getElementById('currentMultiplier').textContent = `${currentMultiplier.toFixed(2)}×`;
-    document.getElementById('potentialMult').textContent    = `${(currentMultiplier * 1.9).toFixed(2)}×`;
-    document.getElementById('potentialAmount').textContent  = `$${fmt(betAmount * currentMultiplier * 1.9)}`;
-    document.getElementById('betAmountDisplay').textContent = fmt(betAmount);
-    document.getElementById('streakDisplay').textContent    = streak;
-    document.getElementById('inGameBalance').textContent    = fmt(balance);
+    const currentPayout = betAmount * currentMultiplier;
+    const potential     = currentPayout * 1.9;
+    document.getElementById('currentPayoutAmount').textContent  = '$' + fmt(currentPayout);
+    document.getElementById('currentPayoutMeta').textContent    = currentMultiplier.toFixed(2) + 'x multiplier';
+    document.getElementById('payoutBarAmount').textContent      = '$' + fmt(potential);
+    document.getElementById('payoutBarMeta').textContent        = 'If you guess right';
+    document.getElementById('currentMultiplier').textContent    = currentMultiplier.toFixed(2) + 'x';
+    document.getElementById('potentialMult').textContent        = (currentMultiplier * 1.9).toFixed(2) + 'x';
+    document.getElementById('potentialAmount').textContent      = '$' + fmt(potential);
+    document.getElementById('betAmountDisplay').textContent     = fmt(betAmount);
+    document.getElementById('streakDisplay').textContent        = streak;
+    document.getElementById('inGameBalance').textContent        = fmt(balance);
+    document.getElementById('bottomCashoutAmount').textContent  = '$' + fmt(currentPayout);
   } else {
-    document.getElementById('payoutBarAmount').textContent = '—';
-    document.getElementById('payoutBarMeta').textContent   = 'Place a bet to start';
+    document.getElementById('currentPayoutAmount').textContent = '-';
+    document.getElementById('currentPayoutMeta').textContent   = 'Cash out now';
+    document.getElementById('payoutBarAmount').textContent     = '-';
+    document.getElementById('payoutBarMeta').textContent       = 'Place a bet to start';
+    document.getElementById('bottomCashoutAmount').textContent = '$0.00';
   }
 }
 
